@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qlarr — Contract Intelligence Beta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f8f6f1;
+  --bg2: #f0ece3;
+  --bg3: #e8e3d8;
+  --white: #ffffff;
+  --ink: #1a1610;
+  --ink2: #3d3828;
+  --ink3: #6b6352;
+  --gold: #9a7c2e;
+  --gold2: #c4a040;
+  --gold3: #e8c870;
+  --gold-bg: #fdf8ec;
+  --navy: #0f1e30;
+  --navy2: #1a2f48;
+  --navy3: #243f60;
+  --border: #d8d2c4;
+  --border2: #e8e2d4;
+  --muted: #8a8070;
+  --green: #1e5c38;
+  --green-bg: #edf5f0;
+  --amber: #7a4a10;
+  --amber-bg: #fef5e8;
+  --red: #8b2020;
+  --red-bg: #fdf0f0;
+  --blue: #1a3a6b;
+  --blue-bg: #edf2fb;
+  --shadow: 0 2px 16px rgba(26,22,16,0.08);
+  --shadow-lg: 0 8px 40px rgba(26,22,16,0.14);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Geist', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* NAV */
+nav {
+  background: var(--navy);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.nav-logo {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--gold2);
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-logo-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gold2);
+  opacity: 0.6;
+}
+
+.nav-badge {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--navy);
+  background: var(--gold2);
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+.nav-right { display: flex; align-items: center; gap: 20px; }
+
+.nav-entity-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.nav-entity-selector:hover { border-color: rgba(196,160,64,0.4); }
+
+.nav-entity-label {
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav-entity-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.85);
+}
+
+.nav-entity-arrow { color: rgba(255,255,255,0.3); font-size: 10px; }
+
+/* JURISDICTION MODAL */
+.j-modal-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15,30,48,0.7);
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(4px);
+}
+
+.j-modal-bg.open { display: flex; }
+
+.j-modal {
+  background: var(--white);
+  border-radius: 8px;
+  width: 520px;
+  max-width: 95vw;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.j-modal-header {
+  background: var(--navy);
+  padding: 24px 28px;
+}
+
+.j-modal-title {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+
+.j-modal-sub { font-size: 13px; color: rgba(255,255,255,0.4); font-weight: 300; }
+
+.j-modal-body { padding: 20px 28px 28px; }
+
+.j-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.j-option:hover { border-color: var(--gold2); background: var(--gold-bg); }
+.j-option.selected { border-color: var(--gold2); background: var(--gold-bg); }
+
+.j-option-radio {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.j-option.selected .j-option-radio {
+  border-color: var(--gold2);
+  background: var(--gold2);
+}
+
+.j-option.selected .j-option-radio::after {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: white;
+}
+
+.j-option-title { font-size: 14px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+.j-option-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+.j-modal-footer {
+  padding: 16px 28px;
+  border-top: 1px solid var(--border2);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-primary {
+  background: var(--navy);
+  color: white;
+  border: none;
+  font-family: 'Geist', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 22px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-primary:hover { background: var(--navy2); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  font-family: 'Geist', sans-serif;
+  font-size: 13px;
+  padding: 10px 18px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* MAIN LAYOUT */
+.app {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  flex: 1;
+  overflow: hidden;
+  height: calc(100vh - 60px);
+}
+
+/* LEFT PANEL */
+.left-panel {
+  background: var(--white);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-section {
+  padding: 20px;
+  border-bottom: 1px solid var(--border2);
+}
+
+.panel-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+/* UPLOAD ZONE */
+.upload-zone {
+  border: 1.5px dashed var(--border);
+  border-radius: 8px;
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: var(--bg);
+  position: relative;
+}
+
+.upload-zone:hover, .upload-zone.drag-over {
+  border-color: var(--gold2);
+  background: var(--gold-bg);
+}
+
+.upload-zone input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.upload-icon {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--bg2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 10px;
+  font-size: 18px;
+}
+
+.upload-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+.upload-sub { font-size: 11px; color: var(--muted); }
+
+/* UPLOADED FILE */
+.uploaded-file {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--green-bg);
+  border: 1px solid rgba(30,92,56,0.2);
+  border-radius: 6px;
+}
+
+.uploaded-file.visible { display: flex; }
+
+.file-icon {
+  width: 32px; height: 32px;
+  background: var(--green);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.file-name { font-size: 12px; font-weight: 500; color: var(--green); flex: 1; word-break: break-all; }
+.file-size { font-size: 11px; color: var(--muted); }
+
+.file-remove {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+/* KEY DATES */
+.dates-section {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.dates-empty {
+  text-align: center;
+  padding: 24px 12px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.dates-empty-icon { font-size: 28px; margin-bottom: 10px; opacity: 0.4; }
+
+.date-card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border2);
+  animation: fadeIn 0.3s ease;
+}
+
+.date-card:last-child { border-bottom: none; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+.date-badge {
+  min-width: 44px;
+  text-align: center;
+  background: var(--bg2);
+  border-radius: 5px;
+  padding: 5px 6px;
+  flex-shrink: 0;
+}
+
+.date-day {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 18px;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.date-month {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.date-badge.urgent { background: var(--red-bg); }
+.date-badge.urgent .date-day { color: var(--red); }
+.date-badge.warn { background: var(--amber-bg); }
+.date-badge.warn .date-day { color: var(--amber); }
+
+.date-body { flex: 1; }
+.date-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+.date-clause { font-size: 11px; color: var(--muted); }
+
+.date-tag {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 10px;
+  margin-top: 5px;
+  display: inline-block;
+}
+
+.dt-renewal { background: var(--blue-bg); color: var(--blue); }
+.dt-termination { background: var(--red-bg); color: var(--red); }
+.dt-notice { background: var(--amber-bg); color: var(--amber); }
+.dt-payment { background: var(--green-bg); color: var(--green); }
+
+/* MODE TOGGLE */
+.mode-toggle {
+  display: flex;
+  background: var(--bg2);
+  border-radius: 6px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Geist', sans-serif;
+  text-align: center;
+}
+
+.mode-btn.active {
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 500;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+/* RIGHT PANEL - CHAT */
+.right-panel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* JURISDICTION BAR */
+.jurisdiction-bar {
+  background: var(--navy);
+  padding: 10px 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.jbar-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+}
+
+.jbar-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.jbar-pill {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 1px solid;
+}
+
+.jp-active {
+  background: rgba(196,160,64,0.15);
+  border-color: rgba(196,160,64,0.4);
+  color: var(--gold3);
+}
+
+.jp-inactive {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.35);
+}
+
+.jbar-mode {
+  margin-left: auto;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 3px;
+}
+
+.jm-qa { background: rgba(26,58,107,0.4); color: #90b4e8; }
+.jm-backtest { background: rgba(30,92,56,0.4); color: #90d4a8; }
+.jm-audit { background: rgba(122,74,16,0.4); color: #e8c870; }
+
+/* MESSAGES */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.messages::-webkit-scrollbar { width: 4px; }
+.messages::-webkit-scrollbar-track { background: transparent; }
+.messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* WELCOME */
+.welcome {
+  max-width: 560px;
+  margin: 40px auto 0;
+  text-align: center;
+}
+
+.welcome-logo {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--gold);
+  margin-bottom: 4px;
+  letter-spacing: 0.04em;
+}
+
+.welcome-tagline {
+  font-family: 'Libre Baskerville', serif;
+  font-size: 18px;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink3);
+  margin-bottom: 20px;
+}
+
+.welcome-desc {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-weight: 300;
+  margin-bottom: 28px;
+}
+
+.starter-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.starter-btn {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'Geist', sans-serif;
+}
+
+.starter-btn:hover { border-color: var(--gold2); background: var(--gold-bg); }
+.starter-title { font-size: 13px; font-weight: 500; color: var(--ink); margin-bottom: 3px; }
+.starter-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+.welcome-hint {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 10px 16px;
+  background: var(--white);
+  border-radius: 6px;
+  border: 1px solid var(--border2);
+}
+
+/* MESSAGES */
+.msg { display: flex; gap: 12px; animation: fadeIn 0.3s ease; max-width: 720px; }
+.msg.user { flex-direction: row-reverse; align-self: flex-end; max-width: 560px; }
+.msg.ai { align-self: flex-start; width: 100%; }
+
+.msg-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ai-av {
+  background: var(--navy);
+  color: var(--gold2);
+  font-family: 'Libre Baskerville', serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.user-av {
+  background: var(--bg2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.msg-bubble {
+  padding: 14px 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.75;
+  font-weight: 300;
+}
+
+.msg.user .msg-bubble {
+  background: var(--navy);
+  color: rgba(255,255,255,0.88);
+  border-radius: 6px 6px 0 6px;
+}
+
+.msg.ai .msg-bubble {
+  background: var(--white);
+  border: 1px solid var(--border2);
+  color: var(--ink);
+  border-radius: 6px 6px 6px 0;
+  box-shadow: var(--shadow);
+}
+
+/* STRUCTURED ANSWER */
+.answer-section {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border-radius: 4px;
+  border-left: 2px solid;
+}
+
+.answer-section.law { background: rgba(154,124,46,0.06); border-color: var(--gold2); }
+.answer-section.analysis { background: var(--blue-bg); border-color: var(--blue); }
+.answer-section.risk { background: var(--red-bg); border-color: var(--red); }
+.answer-section.action { background: var(--amber-bg); border-color: var(--amber); }
+.answer-section.good { background: var(--green-bg); border-color: var(--green); }
+
+.ans-label {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.answer-section.law .ans-label { color: var(--gold); }
+.answer-section.analysis .ans-label { color: var(--blue); }
+.answer-section.risk .ans-label { color: var(--red); }
+.answer-section.action .ans-label { color: var(--amber); }
+.answer-section.good .ans-label { color: var(--green); }
+
+.ans-text { font-size: 13px; line-height: 1.7; color: var(--ink); }
+.ans-text strong { color: var(--ink2); font-weight: 500; }
+
+/* FEEDBACK */
+.msg-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding-left: 2px;
+}
+
+.fb-btn {
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 3px 9px;
+  cursor: pointer;
+  font-family: 'Geist', sans-serif;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fb-btn:hover { border-color: var(--border); color: var(--ink); }
+.fb-btn.up.active { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+.fb-btn.down.active { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+
+.msg-disclaimer {
+  font-size: 10px;
+  color: var(--muted);
+  font-style: italic;
+  margin-left: auto;
+  opacity: 0.6;
+}
+
+/* LOADING */
+.loading-msg { display: flex; gap: 12px; align-self: flex-start; }
+.loading-bubble {
+  background: var(--white);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.loading-text { font-size: 12px; color: var(--muted); font-style: italic; margin-right: 6px; }
+.dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold2); animation: dp 1.4s ease-in-out infinite; }
+.dot:nth-child(2) { animation-delay: 0.2s; }
+.dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dp { 0%,80%,100%{opacity:0.2;transform:scale(0.7)}40%{opacity:1;transform:scale(1)} }
+
+/* INPUT */
+.input-area {
+  border-top: 1px solid var(--border);
+  padding: 16px 32px 20px;
+  background: var(--white);
+  flex-shrink: 0;
+}
+
+.input-box {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px 12px 18px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.input-box:focus-within {
+  border-color: var(--gold2);
+  box-shadow: 0 0 0 3px rgba(196,160,64,0.08);
+}
+
+.input-box textarea {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--ink);
+  font-family: 'Libre Baskerville', serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  resize: none;
+  min-height: 26px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.input-box textarea::placeholder { color: var(--muted); font-style: italic; font-size: 15px; }
+
+.send-btn {
+  width: 38px; height: 38px;
+  background: var(--navy);
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  color: white;
+}
+
+.send-btn:hover { background: var(--navy2); }
+.send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.send-btn svg { width: 16px; height: 16px; }
+
+.input-hint {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 10px;
+  opacity: 0.7;
+}
+
+/* BACKTEST BANNER */
+.backtest-banner {
+  display: none;
+  background: var(--green-bg);
+  border: 1px solid rgba(30,92,56,0.2);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--green);
+}
+.backtest-banner.visible { display: flex; }
+
+/* AUDIT BANNER */
+.audit-banner {
+  display: none;
+  background: var(--amber-bg);
+  border: 1px solid rgba(122,74,16,0.2);
+  border-radius: 6px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--amber);
+}
+.audit-banner.visible { display: flex; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; height: auto; }
+  .left-panel { height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .right-panel { height: 70vh; }
+  nav { padding: 0 20px; }
+  .messages { padding: 20px; }
+  .input-area { padding: 14px 20px 18px; }
+  .starter-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-dot"></div>
+    Qlarr
+    <span class="nav-badge">Beta</span>
+  </div>
+  <div class="nav-right">
+    <div class="nav-entity-selector" onclick="openJModal()">
+      <div>
+        <div class="nav-entity-label">Active jurisdiction</div>
+        <div class="nav-entity-value" id="navEntityVal">Select entity →</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- JURISDICTION MODAL -->
+<div class="j-modal-bg" id="jModalBg">
+  <div class="j-modal">
+    <div class="j-modal-header">
+      <div class="j-modal-title">Select your entity jurisdiction</div>
+      <div class="j-modal-sub">Qlarr tailors every answer to the correct legal framework</div>
+    </div>
+    <div class="j-modal-body">
+      <div class="j-option selected" data-j="uae-mainland" onclick="selectJ(this)">
+        <div class="j-option-radio"></div>
+        <div>
+          <div class="j-option-title">UAE Mainland</div>
+          <div class="j-option-desc">Federal UAE law — Labour Law 33/2021, Commercial Companies Law 32/2021, Civil Transactions Law. Regulated by MOHRE, DET, Ministry of Justice.</div>
+        </div>
+      </div>
+      <div class="j-option" data-j="difc" onclick="selectJ(this)">
+        <div class="j-option-radio"></div>
+        <div>
+          <div class="j-option-title">DIFC</div>
+          <div class="j-option-desc">English common law framework. DIFC Employment Law 2/2019, Companies Law 5/2018. Disputes through DIFC Courts — entirely separate from UAE federal courts.</div>
+        </div>
+      </div>
+      <div class="j-option" data-j="dmcc" onclick="selectJ(this)">
+        <div class="j-option-radio"></div>
+        <div>
+          <div class="j-option-title">DMCC Free Zone</div>
+          <div class="j-option-desc">UAE federal law applies with DMCC-specific company and employment regulations. Disputes through DMCC Dispute Resolution Authority.</div>
+        </div>
+      </div>
+      <div class="j-option" data-j="adgm" onclick="selectJ(this)">
+        <div class="j-option-radio"></div>
+        <div>
+          <div class="j-option-title">ADGM</div>
+          <div class="j-option-desc">English common law. ADGM Employment Regulations 2019, Companies Regulations 2015. ADGM Courts jurisdiction. Preferred for financial services.</div>
+        </div>
+      </div>
+      <div class="j-option" data-j="cayman" onclick="selectJ(this)">
+        <div class="j-option-radio"></div>
+        <div>
+          <div class="j-option-title">Cayman Islands</div>
+          <div class="j-option-desc">English common law. Companies Law (2023 Revision). Regulated by CIMA. Relevant for holding structures, shareholder agreements, ESOP pools, and investment vehicles.</div>
+        </div>
+      </div>
+      <div class="j-option" data-j="multi" onclick="selectJ(this)">
+        <div class="j-option-radio"></div>
+        <div>
+          <div class="j-option-title">Multi-jurisdiction (Mamo structure)</div>
+          <div class="j-option-desc">Cayman holding + UAE mainland + UAE free zone. Qlarr will identify which framework applies to each question and answer accordingly.</div>
+        </div>
+      </div>
+    </div>
+    <div class="j-modal-footer">
+      <button class="btn-ghost" onclick="closeJModal()">Cancel</button>
+      <button class="btn-primary" onclick="applyJ()">Apply jurisdiction</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+
+    <div class="panel-section">
+      <div class="panel-label">Upload contract</div>
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt" onchange="handleFile(event)">
+        <div class="upload-icon">📄</div>
+        <div class="upload-title">Drop PDF or contract here</div>
+        <div class="upload-sub">PDF, DOC, DOCX, TXT · Max 10MB</div>
+      </div>
+      <div class="uploaded-file" id="uploadedFile">
+        <div class="file-icon">✓</div>
+        <div>
+          <div class="file-name" id="fileName">—</div>
+          <div class="file-size" id="fileSize">—</div>
+        </div>
+        <button class="file-remove" onclick="removeFile()">✕</button>
+      </div>
+    </div>
+
+    <div class="panel-section">
+      <div class="panel-label">Analysis mode</div>
+      <div class="mode-toggle">
+        <button class="mode-btn active" onclick="setMode('qa', this)">Q&A</button>
+        <button class="mode-btn" onclick="setMode('backtest', this)">Back-test</button>
+        <button class="mode-btn" onclick="setMode('audit', this)">Audit</button>
+      </div>
+    </div>
+
+    <div class="dates-section">
+      <div class="panel-label">Key dates extracted</div>
+      <div class="dates-empty" id="datesEmpty">
+        <div class="dates-empty-icon">📅</div>
+        Upload a contract to extract key dates, renewal windows, and termination cut-offs automatically.
+      </div>
+      <div id="datesList"></div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <div class="jurisdiction-bar" id="jBar">
+      <div class="jbar-label">Jurisdiction</div>
+      <div class="jbar-pills" id="jPills">
+        <span class="jbar-pill jp-inactive">Select entity to begin</span>
+      </div>
+      <div class="jbar-mode jm-qa" id="jBarMode">Q&A Mode</div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcomeState">
+        <div class="welcome-logo">Qlarr</div>
+        <div class="welcome-tagline">Your contract, clearly understood.</div>
+        <div class="welcome-desc">Upload any contract and ask questions in plain English. Qlarr reads your specific document and answers based on the applicable legal framework — not generic guidance.</div>
+        <div class="starter-grid">
+          <div class="starter-btn" onclick="sendStarter('What are the termination rights and notice periods in this contract?')">
+            <div class="starter-title">Termination rights</div>
+            <div class="starter-desc">Notice periods, grounds for termination, compensation</div>
+          </div>
+          <div class="starter-btn" onclick="sendStarter('What are the renewal terms and how much notice is required?')">
+            <div class="starter-title">Renewal terms</div>
+            <div class="starter-desc">Auto-renewal clauses, notice windows, opt-out rights</div>
+          </div>
+          <div class="starter-btn" onclick="sendStarter('Are there any non-compete or exclusivity clauses? Are they enforceable?')">
+            <div class="starter-title">Non-compete & exclusivity</div>
+            <div class="starter-desc">Enforceability, scope, duration, geographic limits</div>
+          </div>
+          <div class="starter-btn" onclick="sendStarter('What are the liability caps and indemnity obligations in this contract?')">
+            <div class="starter-title">Liability & indemnity</div>
+            <div class="starter-desc">Liability limits, indemnification scope, risk allocation</div>
+          </div>
+        </div>
+        <div class="welcome-hint">💡 Select your jurisdiction above, upload your contract, then ask anything about it</div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="backtest-banner" id="backtestBanner">
+        ✓ Back-test mode — Qlarr will analyse this contract and compare its findings against professional legal standards. Upload a contract you have already had reviewed by a lawyer to validate accuracy.
+      </div>
+      <div class="audit-banner" id="auditBanner">
+        🔍 Audit mode — Qlarr will proactively scan the contract for problematic clauses, missing protections, and legal risk areas without you needing to ask specific questions.
+      </div>
+      <div class="input-box">
+        <textarea id="userInput" rows="1" placeholder="Ask anything about your contract…" oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" aria-label="Send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+      <div class="input-hint">Enter to send · Shift+Enter for new line · Upload a contract for document-specific answers</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// STATE
+let jurisdiction = 'uae-mainland';
+let pendingJ = 'uae-mainland';
+let mode = 'qa';
+let uploadedFileData = null;
+let uploadedFileName = null;
+let conversationHistory = [];
+let isLoading = false;
+
+const J_LABELS = {
+  'uae-mainland': 'UAE Mainland',
+  'difc': 'DIFC',
+  'dmcc': 'DMCC',
+  'adgm': 'ADGM',
+  'cayman': 'Cayman Islands',
+  'multi': 'UAE Mainland · DIFC · Cayman'
+};
+
+const J_LAWS = {
+  'uae-mainland': `UAE FEDERAL LAW FRAMEWORK:
+- Labour: Federal Decree-Law No. 33 of 2021 (amended by No. 20 of 2023 and No. 9 of 2024) + Cabinet Resolution No. 1 of 2022
+- Companies: Federal Law No. 32 of 2021 (amended by No. 20 of 2025, effective Jan 2026 — allows multiple share classes in LLCs, drag-along/tag-along rights)
+- Civil: Federal Law No. 5 of 1985 (Civil Transactions)
+- Regulator: MOHRE (employment), DED/DET (commercial), Ministry of Justice (courts)
+- Dispute resolution: UAE Federal Courts or DIAC arbitration
+- Key employment facts: Gratuity = 21 days/year first 5 years, 30 days/year after. Termination notice min 30 days. Non-competes max 2 years. All contracts fixed-term max 3 years.`,
+
+  'difc': `DIFC LEGAL FRAMEWORK:
+- Companies: DIFC Companies Law No. 5 of 2018
+- Employment: DIFC Employment Law No. 2 of 2019 (as amended)
+- Contract: English common law principles apply
+- Regulator: DFSA (financial services), DIFC Authority
+- Dispute resolution: DIFC Courts (entirely separate from UAE federal courts) — applies English common law
+- Key differences from UAE mainland: No gratuity obligation (replaced by DEWS — DIFC Employee Workplace Savings), different notice periods, English-law contract interpretation, no MOHRE jurisdiction
+- DEWS: Mandatory defined contribution scheme replacing gratuity from Feb 2020`,
+
+  'dmcc': `DMCC FREE ZONE FRAMEWORK:
+- Companies: DMCC Company Regulations
+- Employment: UAE Labour Law applies with DMCC-specific provisions
+- Dispute resolution: DMCC Dispute Resolution Authority (DRA) for company disputes; MOHRE/Labour Court for employment
+- Key features: 100% foreign ownership, no UAE federal corporate tax treatment differences, DMCC-specific licence categories
+- Jurisdiction note: DMCC is a UAE free zone — UAE federal law governs most matters but DMCC regulations add a layer for company governance`,
+
+  'adgm': `ADGM LEGAL FRAMEWORK:
+- Companies: ADGM Companies Regulations 2015
+- Employment: ADGM Employment Regulations 2019
+- Contract: English common law (directly applied)
+- Regulator: FSRA (financial services), ADGM Registration Authority
+- Dispute resolution: ADGM Courts (English common law, English language proceedings)
+- Key features: Preferred jurisdiction for financial services, investment management, family offices. No gratuity — ADGM has its own end-of-service benefit structure.`,
+
+  'cayman': `CAYMAN ISLANDS LEGAL FRAMEWORK:
+- Companies: Companies Law (2023 Revision) — most common structures are exempted companies
+- Funds: Mutual Funds Law, Private Funds Law (2020)
+- Regulator: CIMA (Cayman Islands Monetary Authority)
+- English common law applies
+- Key structures: Exempted Company (most common for holding cos), LLC, LP, SPC
+- Relevant for: Holding company structures, shareholder agreements, ESOP/option pools, VC/PE investment vehicles, fund structures
+- No corporate tax, no capital gains tax, no withholding tax
+- BVI alternative also common — flag if relevant`,
+
+  'multi': `MULTI-JURISDICTION FRAMEWORK — MAMO STRUCTURE (Cayman + UAE Mainland + UAE Free Zone):
+Apply the correct framework based on which entity the question concerns:
+- HOLDING / SHAREHOLDER matters → Cayman Islands Companies Law (2023 Revision), English common law
+- UAE OPERATIONAL ENTITY (mainland) → UAE Federal Law: Labour Law 33/2021, Companies Law 32/2021 (as amended Jan 2026), Civil Transactions Law 5/1985
+- UAE FREE ZONE ENTITY → UAE federal law + free zone specific regulations (identify which free zone if possible)
+- EMPLOYMENT (UAE-based staff) → UAE Labour Law 33/2021 regardless of free zone/mainland
+- COMMERCIAL CONTRACTS (UAE counterparties) → UAE Civil Transactions Law + Commercial Transactions Law
+- INVESTMENT/EQUITY matters → Cayman law (holding level) + UAE Companies Law (operational level)
+Always identify which entity/jurisdiction is relevant before answering. Flag when a question has different answers depending on which entity is involved.`
+};
+
+// JURISDICTION MODAL
+function openJModal() {
+  document.getElementById('jModalBg').classList.add('open');
+  document.querySelectorAll('.j-option').forEach(o => {
+    o.classList.toggle('selected', o.dataset.j === jurisdiction);
+  });
+  pendingJ = jurisdiction;
+}
+
+function closeJModal() { document.getElementById('jModalBg').classList.remove('open'); }
+
+function selectJ(el) {
+  document.querySelectorAll('.j-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  pendingJ = el.dataset.j;
+}
+
+function applyJ() {
+  jurisdiction = pendingJ;
+  updateJBar();
+  closeJModal();
+  conversationHistory = [];
+}
+
+function updateJBar() {
+  document.getElementById('navEntityVal').textContent = J_LABELS[jurisdiction] || 'Select entity';
+  const pills = J_LABELS[jurisdiction].split(' · ').map(j =>
+    `<span class="jbar-pill jp-active">${j}</span>`).join('');
+  document.getElementById('jPills').innerHTML = pills;
+}
+
+// MODE
+function setMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const modeLabels = { qa: 'Q&A Mode', backtest: 'Back-test Mode', audit: 'Audit Mode' };
+  const modeClasses = { qa: 'jm-qa', backtest: 'jm-backtest', audit: 'jm-audit' };
+  const modeEl = document.getElementById('jBarMode');
+  modeEl.textContent = modeLabels[m];
+  modeEl.className = 'jbar-mode ' + modeClasses[m];
+
+  document.getElementById('backtestBanner').classList.toggle('visible', m === 'backtest');
+  document.getElementById('auditBanner').classList.toggle('visible', m === 'audit');
+
+  const hints = {
+    qa: 'Ask anything about your contract…',
+    backtest: 'Upload a previously lawyer-reviewed contract to validate Qlarr\'s accuracy…',
+    audit: 'Upload a contract for Qlarr to proactively scan for risks and missing protections…'
+  };
+  document.getElementById('userInput').placeholder = hints[m];
+
+  if (m === 'audit' && uploadedFileData) {
+    runAudit();
+  }
+}
+
+// FILE HANDLING
+function handleFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  processFile(file);
+}
+
+function processFile(file) {
+  uploadedFileName = file.name;
+  const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+
+  document.getElementById('uploadZone').style.display = 'none';
+  document.getElementById('uploadedFile').classList.add('visible');
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileSize').textContent = sizeMB + ' MB';
+
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const base64 = ev.target.result.split(',')[1];
+    uploadedFileData = { base64, type: file.type || 'application/pdf', name: file.name };
+    extractDates();
+    if (mode === 'audit') runAudit();
+  };
+  reader.readAsDataURL(file);
+
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag-over'); const f = e.dataTransfer.files[0]; if (f) processFile(f); });
+}
+
+function removeFile() {
+  uploadedFileData = null;
+  uploadedFileName = null;
+  document.getElementById('uploadZone').style.display = 'block';
+  document.getElementById('uploadedFile').classList.remove('visible');
+  document.getElementById('fileInput').value = '';
+  document.getElementById('datesEmpty').style.display = 'block';
+  document.getElementById('datesList').innerHTML = '';
+  conversationHistory = [];
+}
+
+// EXTRACT DATES
+async function extractDates() {
+  document.getElementById('datesEmpty').style.display = 'none';
+  document.getElementById('datesList').innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0">Extracting key dates…</div>';
+
+  try {
+    const messages = buildMessages('Extract all key dates, deadlines, renewal windows, notice periods, termination cut-offs, payment dates, and any time-sensitive obligations from this contract. Return ONLY a JSON array with objects: { "title": string, "date": string, "type": "renewal|termination|notice|payment|other", "clause": string, "urgency": "urgent|warn|normal" }. Maximum 8 items. If no specific dates found, return empty array [].');
+    const res = await callAPI(messages, `You are a contract analyst. Extract dates and deadlines from contracts. Return only valid JSON arrays, no other text.`);
+    const text = res.content?.map(b => b.text || '').join('') || '[]';
+    const clean = text.replace(/```json|```/g, '').trim();
+    const dates = JSON.parse(clean);
+    renderDates(dates);
+  } catch(e) {
+    document.getElementById('datesList').innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0">Could not extract dates automatically. You can ask about specific dates in the chat.</div>';
+  }
+}
+
+function renderDates(dates) {
+  if (!dates.length) {
+    document.getElementById('datesList').innerHTML = '<div style="font-size:12px;color:var(--muted);padding:8px 0">No specific dates found. The contract may use relative timeframes rather than fixed dates.</div>';
+    return;
+  }
+  const typeMap = { renewal:'dt-renewal', termination:'dt-termination', notice:'dt-notice', payment:'dt-payment', other:'dt-renewal' };
+  document.getElementById('datesList').innerHTML = dates.map(d => {
+    const parts = d.date ? d.date.split(/[\s\/\-]+/) : ['—'];
+    const day = parts[0] || '—';
+    const mon = parts[1] || '';
+    return `<div class="date-card">
+      <div class="date-badge ${d.urgency||'normal'}">
+        <div class="date-day">${day}</div>
+        <div class="date-month">${mon}</div>
+      </div>
+      <div class="date-body">
+        <div class="date-title">${d.title}</div>
+        <div class="date-clause">${d.clause||''}</div>
+        <span class="date-tag ${typeMap[d.type]||'dt-renewal'}">${d.type}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// AUDIT MODE
+async function runAudit() {
+  if (!uploadedFileData) return;
+  hideWelcome();
+  const loadId = showLoading('Auditing contract for risks and missing protections…');
+  try {
+    const msgs = buildMessages(`Perform a comprehensive legal audit of this contract under the ${J_LABELS[jurisdiction]} jurisdiction. Identify: 1) High-risk clauses or missing protections, 2) Vague or ambiguous language that could be disputed, 3) Clauses that may not be enforceable under ${J_LABELS[jurisdiction]} law, 4) Missing standard protections the party should have. Structure your response in JSON: { "needsContext": false, "lawReference": "string", "analysis": "string (overall assessment)", "risks": "string (specific risk clauses found)", "action": "string (recommended next steps)", "escalate": "string or null" }`);
+    const res = await callAPI(msgs, buildSystemPrompt());
+    removeLoading(loadId);
+    const text = res.content?.map(b => b.text || '').join('') || '';
+    renderAIMessage(parseResponse(text), 'Audit complete — here are the risks and issues found:');
+  } catch(e) {
+    removeLoading(loadId);
+    addErrorMsg();
+  }
+}
+
+// SYSTEM PROMPT
+function buildSystemPrompt() {
+  const jurisdictionLaw = J_LAWS[jurisdiction] || J_LAWS['uae-mainland'];
+  const modeInstructions = {
+    qa: 'Answer questions about the uploaded contract clearly and accurately. Reference specific clauses where relevant. Be direct and practical.',
+    backtest: 'You are validating this contract against professional legal standards. Compare what the contract says against what best legal practice would recommend. Flag any gaps, weaknesses, or areas where a professional lawyer would advise differently.',
+    audit: 'Perform a proactive legal audit. Scan systematically for risks, missing protections, vague language, and unenforceable clauses. Be thorough and specific about which clauses are problematic and why.'
+  };
+
+  return `You are Qlarr — an expert contract intelligence system for businesses operating in the UAE and internationally.
+
+ACTIVE JURISDICTION: ${J_LABELS[jurisdiction]}
+
+${jurisdictionLaw}
+
+MODE: ${mode.toUpperCase()} — ${modeInstructions[mode]}
+
+RESPONSE FORMAT — Return ONLY valid JSON:
+{
+  "needsContext": boolean,
+  "contextQuestion": "string (if needsContext)",
+  "lawReference": "string (specific law, article, regulation)",
+  "analysis": "string (main answer or analysis)",
+  "risks": "string or null (identified risks or problems)",
+  "action": "string (concrete next step)",
+  "escalate": "string or null (when to get a lawyer)"
+}
+
+RULES:
+- Always reference the specific jurisdiction's laws and regulations
+- For multi-jurisdiction: identify which entity/framework applies first
+- Quote or reference specific contract clauses in your answers
+- For back-test mode: compare findings to professional legal standards
+- For audit mode: be comprehensive about risks, don't minimise
+- Never reproduce large blocks of contract text — paraphrase and analyse
+- Keep each field under 150 words
+- Return ONLY valid JSON, no markdown, no preamble`;
+}
+
+// BUILD MESSAGES
+function buildMessages(userText) {
+  const msgs = [...conversationHistory];
+  const content = [];
+
+  if (uploadedFileData) {
+    content.push({ type: 'document', source: { type: 'base64', media_type: uploadedFileData.type, data: uploadedFileData.base64 } });
+  }
+  content.push({ type: 'text', text: userText });
+  msgs.push({ role: 'user', content });
+  return msgs;
+}
+
+// API CALL
+async function callAPI(messages, systemPrompt) {
+  const body = { model: 'claude-sonnet-4-20250514', max_tokens: 1000, system: systemPrompt, messages };
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  return await res.json();
+}
+
+// PARSE RESPONSE
+function parseResponse(text) {
+  try {
+    return JSON.parse(text.replace(/```json|```/g, '').trim());
+  } catch(e) {
+    return { needsContext: false, lawReference: null, analysis: text, risks: null, action: null, escalate: null };
+  }
+}
+
+// SEND MESSAGE
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text || isLoading) return;
+  hideWelcome();
+  addUserMsg(text);
+  input.value = '';
+  input.style.height = 'auto';
+
+  const userContent = [];
+  if (uploadedFileData) {
+    userContent.push({ type: 'document', source: { type: 'base64', media_type: uploadedFileData.type, data: uploadedFileData.base64 } });
+  }
+  userContent.push({ type: 'text', text: `[Jurisdiction: ${J_LABELS[jurisdiction]}] [Mode: ${mode}] ${text}` });
+  conversationHistory.push({ role: 'user', content: userContent });
+
+  const loadId = showLoading();
+  isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+
+  try {
+    const res = await callAPI(conversationHistory, buildSystemPrompt());
+    const raw = res.content?.map(b => b.text || '').join('') || '';
+    removeLoading(loadId);
+    const parsed = parseResponse(raw);
+    conversationHistory.push({ role: 'assistant', content: raw });
+    renderAIMessage(parsed);
+  } catch(e) {
+    removeLoading(loadId);
+    addErrorMsg();
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function sendStarter(q) {
+  document.getElementById('userInput').value = q;
+  sendMessage();
+}
+
+// RENDER AI MESSAGE
+function renderAIMessage(parsed, prefixText) {
+  const msgs = document.getElementById('messages');
+  const id = 'msg-' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.id = id;
+
+  let html = `<div class="msg-avatar ai-av">Cl</div><div class="msg-content"><div class="msg-bubble">`;
+
+  if (prefixText) html += `<div style="font-size:13px;font-weight:500;color:var(--ink2);margin-bottom:12px">${prefixText}</div>`;
+
+  if (parsed.needsContext && parsed.contextQuestion) {
+    html += `<div class="answer-section analysis"><div class="ans-label">Clarification needed</div><div class="ans-text">${fmt(parsed.contextQuestion)}</div></div>`;
+  } else {
+    if (parsed.lawReference) html += `<div class="answer-section law"><div class="ans-label">⚖ Legal framework</div><div class="ans-text">${fmt(parsed.lawReference)}</div></div>`;
+    if (parsed.analysis) html += `<div class="answer-section analysis"><div class="ans-label">✦ Analysis</div><div class="ans-text">${fmt(parsed.analysis)}</div></div>`;
+    if (parsed.risks) html += `<div class="answer-section risk"><div class="ans-label">⚠ Risks identified</div><div class="ans-text">${fmt(parsed.risks)}</div></div>`;
+    if (parsed.action) html += `<div class="answer-section action"><div class="ans-label">→ Next step</div><div class="ans-text">${fmt(parsed.action)}</div></div>`;
+    if (parsed.escalate) html += `<div class="answer-section good"><div class="ans-label">✓ When to escalate</div><div class="ans-text">${fmt(parsed.escalate)}</div></div>`;
+  }
+
+  html += `</div>
+    <div class="msg-footer">
+      <span style="font-size:11px;color:var(--muted)">Helpful?</span>
+      <button class="fb-btn up" onclick="fb(this,'up')">👍 Yes</button>
+      <button class="fb-btn down" onclick="fb(this,'down')">👎 No</button>
+      <span class="msg-disclaimer">Guidance only — not legal advice</span>
+    </div>
+  </div>`;
+
+  div.innerHTML = html;
+  msgs.appendChild(div);
+  scrollBottom();
+}
+
+function fmt(t) {
+  if (!t) return '';
+  return t.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>');
+}
+
+function addUserMsg(text) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = `<div class="msg-avatar user-av">M</div><div class="msg-content"><div class="msg-bubble">${esc(text)}</div></div>`;
+  msgs.appendChild(div);
+  scrollBottom();
+}
+
+function showLoading(text) {
+  const msgs = document.getElementById('messages');
+  const id = 'load-' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'loading-msg';
+  div.id = id;
+  div.innerHTML = `<div class="msg-avatar ai-av">Cl</div><div class="loading-bubble"><span class="loading-text">${text || 'Reading contract'}</span><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  msgs.appendChild(div);
+  scrollBottom();
+  return id;
+}
+
+function removeLoading(id) { const el = document.getElementById(id); if (el) el.remove(); }
+
+function addErrorMsg() {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.innerHTML = `<div class="msg-avatar ai-av">Cl</div><div class="msg-content"><div class="msg-bubble"><div class="answer-section risk"><div class="ans-label">Connection issue</div><div class="ans-text">Something went wrong. Please try again.</div></div></div></div>`;
+  msgs.appendChild(div);
+  scrollBottom();
+}
+
+function fb(btn, type) {
+  const row = btn.parentElement;
+  row.querySelectorAll('.fb-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add(type === 'up' ? 'up active' : 'down active');
+}
+
+function hideWelcome() { const w = document.getElementById('welcomeState'); if (w) w.remove(); }
+function scrollBottom() { const m = document.getElementById('messages'); setTimeout(() => m.scrollTop = m.scrollHeight, 50); }
+function esc(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }
+
+// DRAG AND DROP
+const zone = document.getElementById('uploadZone');
+zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag-over'); const f = e.dataTransfer.files[0]; if (f) processFile(f); });
+
+// INIT
+openJModal();
+</script>
+</body>
+</html>
